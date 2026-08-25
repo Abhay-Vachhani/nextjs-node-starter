@@ -1,0 +1,42 @@
+name: nextjs-node-starter
+
+services:
+    app:
+        build: ./app
+        ports:
+            - '3000:3000'
+        volumes:
+            - ./app:/app
+        environment:
+            - NEXT_TELEMETRY_DISABLED=1
+
+    backend:
+        build: ./backend
+        ports:
+            - '8000:8000'
+            - '4983:4983'
+        volumes:
+            - ./backend:/app
+        env_file:
+            - ./backend/.env
+        depends_on:
+            - postgres
+            - redis
+
+    postgres:
+        image: postgres:alpine
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: postgres
+            POSTGRES_DB: nextjs-node-starter
+        volumes:
+            - postgres_data:/var/lib/postgresql
+
+    redis:
+        image: redis:alpine
+        volumes:
+            - redis_data:/data
+
+volumes:
+    postgres_data:
+    redis_data:
